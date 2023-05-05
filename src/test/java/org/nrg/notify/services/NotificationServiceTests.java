@@ -9,35 +9,42 @@
 
 package org.nrg.notify.services;
 
+import lombok.extern.slf4j.Slf4j;
 import org.hibernate.Hibernate;
 import org.hibernate.exception.ConstraintViolationException;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Ignore;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nrg.framework.exceptions.NrgServiceException;
 import org.nrg.mail.api.MailMessage;
 import org.nrg.notify.api.CategoryScope;
 import org.nrg.notify.api.SubscriberType;
 import org.nrg.notify.configuration.NotificationServiceTestConfiguration;
-import org.nrg.notify.entities.*;
+import org.nrg.notify.entities.Category;
+import org.nrg.notify.entities.Channel;
+import org.nrg.notify.entities.Definition;
+import org.nrg.notify.entities.Subscriber;
+import org.nrg.notify.entities.Subscription;
 import org.nrg.notify.exceptions.DuplicateDefinitionException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.inject.Inject;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.Assert.*;
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Many of these tests are annotated with {@link Transactional} to support session persistence through the execution
@@ -48,22 +55,19 @@ import static org.junit.Assert.*;
  * these data members to be properly resolved without having to resort to eager fetches or collection initialization
  * (e.g. calling {@link Hibernate#initialize(Object)}).
  */
-@RunWith(SpringJUnit4ClassRunner.class)
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = NotificationServiceTestConfiguration.class)
 @ComponentScan("org.nrg.mail.services")
+@Slf4j
 public class NotificationServiceTests {
-    public NotificationServiceTests() {
-        _log.info("Creating test class");
-    }
+    private final NotificationService _service;
+    private final NamedParameterJdbcTemplate _template;
 
-    @Before
-    public void initialize() {
-        _log.info("Initializing test class");
-    }
-
-    @After
-    public void teardown() {
-        _log.info("Tearing down test class");
+    @Autowired
+    public NotificationServiceTests(final NotificationService service, final NamedParameterJdbcTemplate template) {
+        log.info("Creating test class");
+        _service = service;
+        _template = template;
     }
 
     /**
@@ -73,23 +77,21 @@ public class NotificationServiceTests {
      */
     @Test
     public void testManageCategory() throws InterruptedException {
-
         // Verify the service.
-        assertNotNull(_service);
+        assertThat(_service).isNotNull();
 
         int allWithDisabledOffset = _service.getCategoryService().getAllWithDisabled().size();
         int allOffset             = _service.getCategoryService().getAll().size();
 
         if (allWithDisabledOffset > 0 || allOffset > 0) {
-            _log.warn("There is an issue with query caching where categories are properly deleted when execution is relatively slow, but persist when test execution is fast, e.g. when running from Maven Surefire. These offsets compensate for that, but generally speaking are super lame. The appropriate thing to do would be to have the cache cleared and/or die between executions, but using a non-singleton cache also breaks unit test execution.");
-            _log.warn("Offsets are set to " + allOffset + " existing categories and " + allWithDisabledOffset + " categories including disabled categories.");
+            log.warn("There is an issue with query caching where categories are properly deleted when execution is relatively slow, but persist when test execution is fast, e.g. when running from Maven Surefire. These offsets compensate for that, but generally speaking are super lame. The appropriate thing to do would be to have the cache cleared and/or die between executions, but using a non-singleton cache also breaks unit test execution. Offsets are set to {} existing categories and {} categories including disabled categories.", allOffset, allWithDisabledOffset);
         }
 
         // Create a category.
         Category category1 = _service.getCategoryService().newEntity();
-        assertNotNull(category1);
-        assertEquals(CategoryScope.Default, category1.getScope());
-        assertNull(category1.getEvent());
+        assertThat(category1).isNotNull()
+                             .hasFieldOrPropertyWithValue("scope", CategoryScope.Default)
+                             .hasFieldOrPropertyWithValue("event", null);
 
         category1.setEvent("event1");
         category1.setScope(CategoryScope.Project);
@@ -98,7 +100,8 @@ public class NotificationServiceTests {
         final long entityId1 = category1.getId();
 
         final Category cat1Retrieve1 = _service.getCategoryService().retrieve(entityId1);
-        assertEquals(category1, cat1Retrieve1);
+        assertThat(cat1Retrieve1).isNotNull().isEqualTo(category1);
+
         final Date created   = cat1Retrieve1.getCreated();
         final Date timestamp = cat1Retrieve1.getTimestamp();
         assertEquals(category1.getCreated(), created);
@@ -149,16 +152,18 @@ public class NotificationServiceTests {
         assertEquals(allOffset, categories2.size());
     }
 
-    @Test(expected = ConstraintViolationException.class)
+    @Test
     public void testCategoryConstraints() {
-        Category category1 = _service.getCategoryService().newEntity();
-        category1.setScope(CategoryScope.Site);
-        category1.setEvent("duplicate");
-        _service.getCategoryService().create(category1);
-        Category category2 = _service.getCategoryService().newEntity();
-        category2.setScope(CategoryScope.Site);
-        category2.setEvent("duplicate");
-        _service.getCategoryService().create(category2);
+        assertThrows(ConstraintViolationException.class, () -> {
+            Category category1 = _service.getCategoryService().newEntity();
+            category1.setScope(CategoryScope.Site);
+            category1.setEvent("duplicate");
+            _service.getCategoryService().create(category1);
+            Category category2 = _service.getCategoryService().newEntity();
+            category2.setScope(CategoryScope.Site);
+            category2.setEvent("duplicate");
+            _service.getCategoryService().create(category2);
+        });
     }
 
     /**
@@ -213,15 +218,17 @@ public class NotificationServiceTests {
         assertEquals(2, definitions.size());
     }
 
-    @Test(expected = DuplicateDefinitionException.class)
+    @Test
     @Transactional
-    public void testDuplicateDefinitions() throws NrgServiceException {
-        _service.createDefinition(CategoryScope.Project, "dupevent1", 11L);
-        _service.createDefinition(CategoryScope.Project, "dupevent1", 11L);
+    public void testDuplicateDefinitions() {
+        assertThrows(DuplicateDefinitionException.class, () -> {
+            _service.createDefinition(CategoryScope.Project, "dupevent1", 11L);
+            _service.createDefinition(CategoryScope.Project, "dupevent1", 11L);
+        });
     }
 
     @Test
-    @Ignore("Ignored because requires working SMTP server. Set SMTP address in test.properties to test.")
+    @Disabled("Ignored because requires working SMTP server. Set SMTP address in test.properties to test.")
     public void testSubscribersAndSubscriptions() throws NrgServiceException, IOException {
         Subscriber subscriber1 = _service.getSubscriberService().createSubscriber("Subscriber 1", "subscriber1@rickherrick.com");
         Subscriber subscriber2 = _service.getSubscriberService().createSubscriber("Subscriber 2", "subscriber2@rickherrick.com");
@@ -328,9 +335,4 @@ public class NotificationServiceTests {
         assertEquals(channelName, channel.getName());
         assertEquals(mimeType, channel.getFormat());
     }
-
-    private static final Logger _log = LoggerFactory.getLogger(NotificationServiceTests.class);
-
-    @Inject
-    private NotificationService _service;
 }

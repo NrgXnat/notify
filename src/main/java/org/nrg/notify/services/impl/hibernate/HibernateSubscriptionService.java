@@ -13,20 +13,19 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
+import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.orm.hibernate.AbstractHibernateEntityService;
 import org.nrg.notify.daos.SubscriptionDAO;
 import org.nrg.notify.entities.Definition;
 import org.nrg.notify.entities.Subscriber;
 import org.nrg.notify.entities.Subscription;
 import org.nrg.notify.services.SubscriptionService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Slf4j
 public class HibernateSubscriptionService extends AbstractHibernateEntityService<Subscription, SubscriptionDAO> implements SubscriptionService {
-
     /**
      * Finds all subscriptions for the indicated {@link Definition definition}.
      * @param definition    The {@link Definition definition}.
@@ -36,10 +35,7 @@ public class HibernateSubscriptionService extends AbstractHibernateEntityService
     @Override
     @Transactional
     public List<Subscription> getSubscriptionsForDefinition(Definition definition) {
-        if (_log.isDebugEnabled()) {
-            _log.debug("Looking for subscriptions for definition: " + definition.toString());
-        }
-
+        log.debug("Looking for subscriptions for definition: {}", definition.toString());
         return getDao().getSubscriptionsForDefinition(definition);
     }
 
@@ -56,11 +52,7 @@ public class HibernateSubscriptionService extends AbstractHibernateEntityService
         for (Subscription subscription : subscriptions) {
             map.put(subscription.getSubscriber(), subscription);
         }
-        if (_log.isDebugEnabled()) {
-            _log.debug("Found " + map.size() + " subscribers for definition: " + definition.toString());
-        }
+        log.debug("Found {} subscribers for definition: {}", map.size(), definition.toString());
         return map;
     }
-
-    private static final Logger _log = LoggerFactory.getLogger(HibernateSubscriptionService.class);
 }

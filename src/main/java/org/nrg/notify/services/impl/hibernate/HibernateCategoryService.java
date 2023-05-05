@@ -9,19 +9,18 @@
 
 package org.nrg.notify.services.impl.hibernate;
 
+import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.orm.hibernate.AbstractHibernateEntityService;
 import org.nrg.notify.api.CategoryScope;
 import org.nrg.notify.daos.CategoryDAO;
 import org.nrg.notify.entities.Category;
 import org.nrg.notify.services.CategoryService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Slf4j
 public class HibernateCategoryService extends AbstractHibernateEntityService<Category, CategoryDAO> implements CategoryService {
-
     /**
      * Finds a currently enabled {@link Category category} with the indicated {@link CategoryScope scope} and
      * event. If there is no currently enabled category that meets that criteria, this method returns <b>null</b>.
@@ -33,11 +32,7 @@ public class HibernateCategoryService extends AbstractHibernateEntityService<Cat
     @Override
     @Transactional
     public Category getCategoryByScopeAndEvent(CategoryScope scope, String event) {
-        if (_log.isDebugEnabled()) {
-            _log.debug("Retrieving category by scope and event: [" + scope.toString() + ":" + event + "]");
-        }
+        log.debug("Retrieving category by scope and event: [{}:{}]", scope.toString(), event);
         return getDao().getCategoryByScopeAndEvent(scope, event);
     }
-
-    private static final Logger _log = LoggerFactory.getLogger(HibernateCategoryService.class);
 }

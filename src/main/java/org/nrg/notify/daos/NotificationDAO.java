@@ -16,5 +16,4 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class NotificationDAO extends AbstractHibernateDAO<Notification> {
-
 }

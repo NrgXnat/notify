@@ -21,17 +21,14 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class SubscriptionDAO extends AbstractHibernateDAO<Subscription> {
-
     /**
-     * Returns all of the subscriptions for a particular {@link Definition definition}.
-     * @param definition    The definition on which to search.
+     * Returns all the subscriptions for a particular {@link Definition definition}.
+     *
+     * @param definition The definition on which to search.
+     *
      * @return The subscriptions for the indicated definition.
      */
-    @SuppressWarnings("unchecked")
     public List<Subscription> getSubscriptionsForDefinition(Definition definition) {
-        Criteria criteria = getCriteriaForType();
-        criteria.add(Restrictions.eq("definition", definition));
-        criteria.add(Restrictions.eq("enabled", true));
-        return criteria.list();
+        return findByProperty("definition", definition);
     }
 }
