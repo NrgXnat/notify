@@ -9,17 +9,15 @@
 
 package org.nrg.notify.entities;
 
+import org.nrg.framework.orm.hibernate.AbstractHibernateEntity;
+
+import javax.persistence.Cacheable;
 import javax.persistence.Column;
 import javax.persistence.Entity;
 
-import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
-import org.nrg.framework.orm.hibernate.AbstractHibernateEntity;
-
 @Entity
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "nrg")
+@Cacheable
 public class Channel extends AbstractHibernateEntity {
-
     private static final long serialVersionUID = -729108847898106370L;
 
     @Column(unique=true, nullable=false)

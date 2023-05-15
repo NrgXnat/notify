@@ -219,7 +219,6 @@ public class NotificationServiceTests {
     }
 
     @Test
-    @Transactional
     public void testDuplicateDefinitions() {
         assertThrows(DuplicateDefinitionException.class, () -> {
             _service.createDefinition(CategoryScope.Project, "dupevent1", 11L);

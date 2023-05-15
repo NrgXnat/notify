@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class ChannelDAO extends AbstractHibernateDAO<Channel> {
-
     /**
      * Returns the channel with the given name.
      *
@@ -26,5 +25,4 @@ public class ChannelDAO extends AbstractHibernateDAO<Channel> {
     public Channel getChannelByName(String name) {
         return findByUniqueProperty("name", name);
     }
-
 }

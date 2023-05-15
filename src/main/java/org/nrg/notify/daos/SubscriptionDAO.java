@@ -9,15 +9,12 @@
 
 package org.nrg.notify.daos;
 
-import java.util.List;
-
-import org.hibernate.Criteria;
-import org.hibernate.criterion.Restrictions;
 import org.nrg.framework.orm.hibernate.AbstractHibernateDAO;
 import org.nrg.notify.entities.Definition;
 import org.nrg.notify.entities.Subscription;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 
 @Repository
 public class SubscriptionDAO extends AbstractHibernateDAO<Subscription> {

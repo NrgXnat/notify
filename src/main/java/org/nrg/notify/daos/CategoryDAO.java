@@ -16,7 +16,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class CategoryDAO extends AbstractHibernateDAO<Category> {
-
     /**
      * Attempts to find an enabled category matching the submitted scope and event values.
      * If no matching category is found, this method returns <b>null</b>.

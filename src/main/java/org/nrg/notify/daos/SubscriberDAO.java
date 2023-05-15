@@ -15,7 +15,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class SubscriberDAO extends AbstractHibernateDAO<Subscriber> {
-
     /**
      * Gets the requested subscriber.
      *

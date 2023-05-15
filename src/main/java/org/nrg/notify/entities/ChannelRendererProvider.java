@@ -16,9 +16,9 @@ import javax.inject.Provider;
 import org.nrg.notify.renderers.ChannelRenderer;
 
 public class ChannelRendererProvider implements Provider<Map<String, ChannelRenderer>> {
-
     /**
      * Gets the map of registered channel renderers.
+     *
      * @see Provider#get()
      */
     @Override
@@ -28,7 +28,8 @@ public class ChannelRendererProvider implements Provider<Map<String, ChannelRend
 
     /**
      * Sets the map of available channel renderers.
-     * @param renderers    The renderers to set for the channel.
+     *
+     * @param renderers The renderers to set for the channel.
      */
     public void setRenderers(Map<String, ChannelRenderer> renderers) {
         _renderers = renderers;
