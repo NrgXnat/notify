@@ -9,24 +9,17 @@
 
 package org.nrg.notify.entities;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.ManyToMany;
-import javax.persistence.ManyToOne;
-import javax.persistence.Transient;
-
-import org.hibernate.annotations.Cache;
-import org.hibernate.annotations.CacheConcurrencyStrategy;
 import org.hibernate.annotations.LazyCollection;
 import org.hibernate.annotations.LazyCollectionOption;
 import org.nrg.framework.orm.hibernate.AbstractHibernateEntity;
 import org.nrg.notify.api.SubscriberType;
 
+import javax.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
-@Cache(usage = CacheConcurrencyStrategy.READ_WRITE, region = "nrg")
+@Cacheable
 public class Subscription extends AbstractHibernateEntity {
     private static final long serialVersionUID = -5390321566529122884L;
 
@@ -112,9 +105,10 @@ public class Subscription extends AbstractHibernateEntity {
      * @param channel The channel to add to the subscription.
      */
     @Transient
+    @SuppressWarnings("unused")
     public void addChannel(Channel channel) {
         if (_channels == null) {
-            _channels = new ArrayList<Channel>();
+            _channels = new ArrayList<>();
         }
         _channels.add(channel);
     }
