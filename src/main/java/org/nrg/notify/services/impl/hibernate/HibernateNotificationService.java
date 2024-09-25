@@ -9,12 +9,8 @@
 
 package org.nrg.notify.services.impl.hibernate;
 
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.extern.slf4j.Slf4j;
 import org.nrg.framework.orm.hibernate.AbstractHibernateEntityService;
 import org.nrg.notify.api.CategoryScope;
 import org.nrg.notify.api.SubscriberType;
@@ -37,21 +33,52 @@ import org.nrg.notify.services.NotificationDispatcherService;
 import org.nrg.notify.services.NotificationService;
 import org.nrg.notify.services.SubscriberService;
 import org.nrg.notify.services.SubscriptionService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
 @Service
+@Slf4j
 public class HibernateNotificationService extends AbstractHibernateEntityService<Notification, NotificationDAO> implements NotificationService {
+    private final CategoryService               _categoryService;
+    private final ChannelRendererService        _channelRendererService;
+    private final ChannelService                _channelService;
+    private final DefinitionService             _definitionService;
+    private final NotificationDispatcherService _dispatcherService;
+    private final SubscriberService             _subscriberService;
+    private final SubscriptionService           _subscriptionService;
+
+    @Autowired
+    public HibernateNotificationService(final CategoryService categoryService,
+                                        final ChannelRendererService channelRendererService,
+                                        final ChannelService channelService,
+                                        final DefinitionService definitionService,
+                                        final NotificationDispatcherService dispatcherService,
+                                        final SubscriberService subscriberService,
+                                        final SubscriptionService subscriptionService) {
+        _categoryService        = categoryService;
+        _channelRendererService = channelRendererService;
+        _channelService         = channelService;
+        _definitionService      = definitionService;
+        _dispatcherService      = dispatcherService;
+        _subscriberService      = subscriberService;
+        _subscriptionService    = subscriptionService;
+    }
 
     /**
      * The ultimate convenience method. This creates a new {@link Notification notification}, setting it to the given
      * definition and dispatching it to all subscribers with the given parameters.
+     *
      * @param definition The notification definition from which the notification should be created.
      * @param parameters Any parameters for this particular notification.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @see NotificationService#createNotification(Definition, String)
      * @see NotificationService#createNotification(Definition, Map)
      */
@@ -67,7 +94,7 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
             _dispatcherService.dispatch(notification);
         } catch (NrgNotificationException exception) {
             // TODO: There should be some way of indicating, upon method return, that there was an error during dispatch.
-            _log.error("An error occurred while trying to dispatch a notification: " + notification, exception);
+            log.error("An error occurred while trying to dispatch a notification: {}", notification, exception);
         }
 
         return notification;
@@ -76,9 +103,12 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     /**
      * The ultimate convenience method. This creates a new {@link Notification notification}, setting it to the given
      * definition and dispatching it to all subscribers with the given parameters.
+     *
      * @param definition The notification definition from which the notification should be created.
      * @param parameters Any parameters for this particular notification. These are transformed through JSON to a string.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @throws IOException Thrown when there's a problem converting the parameters to a string.
      * @see NotificationService#createNotification(Definition, Map)
      * @see NotificationService#createNotification(Definition, String)
@@ -90,17 +120,20 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * This creates a new {@link CategoryScope system-scoped} {@link Notification notification}, setting 
+     * This creates a new {@link CategoryScope system-scoped} {@link Notification notification}, setting
      * it to the given event and dispatching it to all subscribers with the given parameters. Basically,
      * this uses the {@link Definition} with the given event and scope of {@link CategoryScope#Site}. There
      * is no {@link Definition#getEntity() entity property} required, since system-scoped events by definition
      * are not associated with a particular entity.
      * <b>Note:</b> This will create the required {@link Category} and {@link Definition} for the notification
      * if required.
-     * @param event In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
+     *
+     * @param event      In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
      * @param parameters Any parameters for this particular notification.
+     *
      * @return The newly created and dispatched notification.
-     * @throws NoMatchingCategoryException Thrown when the category specified can't be found.
+     *
+     * @throws NoMatchingCategoryException   Thrown when the category specified can't be found.
      * @throws NoMatchingDefinitionException Thrown when the definition specified can't be found.
      * @see NotificationService#createNotification(String, Map)
      */
@@ -127,18 +160,21 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * This creates a new {@link CategoryScope system-scoped} {@link Notification notification}, setting 
+     * This creates a new {@link CategoryScope system-scoped} {@link Notification notification}, setting
      * it to the given event and dispatching it to all subscribers with the given parameters. Basically,
      * this uses the {@link Definition} with the given event and scope of {@link CategoryScope#Site}. There
      * is no {@link Definition#getEntity() entity property} required, since system-scoped events by definition
      * are not associated with a particular entity.
      * <b>Note:</b> This will create the required {@link Category} and {@link Definition} for the notification
      * if required.
-     * @param event In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
+     *
+     * @param event      In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
      * @param parameters Any parameters for this particular notification. These are transformed through JSON to a string.
+     *
      * @return The newly created and dispatched notification.
-     * @throws IOException Thrown when there's a problem converting the parameters to a string.
-     * @throws NoMatchingCategoryException Thrown when the category specified can't be found.
+     *
+     * @throws IOException                   Thrown when there's a problem converting the parameters to a string.
+     * @throws NoMatchingCategoryException   Thrown when the category specified can't be found.
      * @throws NoMatchingDefinitionException Thrown when the definition specified can't be found.
      * @see NotificationService#createNotification(String, String)
      */
@@ -151,11 +187,14 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     /**
      * Creates a {@link Definition definition} associated with the {@link Category category} associated with
      * the indicated {@link CategoryScope scope} and event. If there's already a category with the same scope
-     * and event, the new definition is associated with that category. Otherwise a new category is created. 
-     * @param scope The category scope.
-     * @param event The category event.
+     * and event, the new definition is associated with that category. Otherwise, a new category is created.
+     *
+     * @param scope  The category scope.
+     * @param event  The category event.
      * @param entity The entity with which the definition is associated.
+     *
      * @return A newly created definition.
+     *
      * @throws DuplicateDefinitionException When a definition with the same scope, event, and entity association already exists.
      * @see NotificationService#createDefinition(CategoryScope, String, long)
      */
@@ -188,24 +227,28 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
      * Creates a new subscription for the given {@link Definition definition}, {@link Subscriber subscriber}, and {@link
      * Channel channel}. This subscription indicates that the indicated subscriber wants to be notified of events
      * matching the definition using the given notification channel.
-     * @param subscriber The subscriber.
+     *
+     * @param subscriber     The subscriber.
      * @param subscriberType The type of subscriber.
-     * @param definition The definition or event to which the subscriber wants to subscribe.
-     * @param channel The channel by which the subscriber wants to be notified.
+     * @param definition     The definition or event to which the subscriber wants to subscribe.
+     * @param channel        The channel by which the subscriber wants to be notified.
+     *
      * @see NotificationService#subscribe(Subscriber, SubscriberType, Definition, List)
      */
     @Override
     public Subscription subscribe(Subscriber subscriber, SubscriberType subscriberType, Definition definition, Channel channel) {
-        return subscribe(subscriber, subscriberType, definition, Arrays.asList(new Channel[] {channel}));
+        return subscribe(subscriber, subscriberType, definition, Collections.singletonList(channel));
     }
 
     /**
      * This is the same as the {@link #subscribe(Subscriber, SubscriberType, Definition, Channel)} method, except that
      * it allows the subscriber to specify multiple notification channels.
-     * @param subscriber The subscriber.
+     *
+     * @param subscriber     The subscriber.
      * @param subscriberType The type of subscriber.
-     * @param definition The definition or event to which the subscriber wants to subscribe.
-     * @param channels The channels by which the subscriber wants to be notified.
+     * @param definition     The definition or event to which the subscriber wants to subscribe.
+     * @param channels       The channels by which the subscriber wants to be notified.
+     *
      * @see NotificationService#subscribe(Subscriber, SubscriberType, Definition, Channel)
      */
     @Override
@@ -221,14 +264,11 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
         return subscription;
     }
 
-    @Override
-    public void setCategoryService(CategoryService categoryService) {
-        _categoryService = categoryService;
-    }
-
     /**
      * Gets the current category service instance.
+     *
      * @return Returns the category service.
+     *
      * @see NotificationService#getCategoryService()
      */
     @Override
@@ -237,18 +277,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the channel renderer service for this notification service.
-     * @param channelRendererService The channel renderer service to set.
-     * @see NotificationService#setChannelRendererService(ChannelRendererService)
-     */
-    @Override
-    public void setChannelRendererService(ChannelRendererService channelRendererService) {
-        _channelRendererService = channelRendererService;
-    }
-
-    /**
      * Gets the current channel renderer service instance.
+     *
      * @return Returns the channel renderer service.
+     *
      * @see NotificationService#getChannelRendererService()
      */
     @Override
@@ -257,18 +289,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the channel service for this notification service.
-     * @param channelService The channel service to set.
-     * @see NotificationService#setChannelService(ChannelService)
-     */
-    @Override
-    public void setChannelService(ChannelService channelService) {
-        _channelService = channelService;
-    }
-
-    /**
      * Gets the current channel service instance.
+     *
      * @return Returns the channel service.
+     *
      * @see NotificationService#getChannelService()
      */
     @Override
@@ -277,18 +301,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the definition service for this notification service.
-     * @param definitionService The definition service to set.
-     * @see NotificationService#setDefinitionService(DefinitionService)
-     */
-    @Override
-    public void setDefinitionService(DefinitionService definitionService) {
-        _definitionService = definitionService;
-    }
-
-    /**
      * Gets the current definition service instance.
+     *
      * @return Returns the definition service.
+     *
      * @see NotificationService#getDefinitionService()
      */
     @Override
@@ -297,18 +313,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the notification dispatcher service for this notification service.
-     * @param dispatcherService The dispatcher service to set.
-     * @see NotificationService#setNotificationDispatcherService(NotificationDispatcherService)
-     */
-    @Override
-    public void setNotificationDispatcherService(NotificationDispatcherService dispatcherService) {
-        _dispatcherService = dispatcherService;
-    }
-
-    /**
      * Gets the current notification dispatcher service instance.
+     *
      * @return Returns the notification dispatcher service.
+     *
      * @see NotificationService#getNotificationDispatcherService()
      */
     @Override
@@ -317,18 +325,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the subscriber service for this notification service.
-     * @param subscriberService The subscriber service to set.
-     * @see NotificationService#setSubscriberService(SubscriberService)
-     */
-    @Override
-    public void setSubscriberService(SubscriberService subscriberService) {
-        _subscriberService = subscriberService;
-    }
-
-    /**
      * Gets the current subscriber service instance.
+     *
      * @return Returns the subscriber service.
+     *
      * @see NotificationService#getSubscriberService()
      */
     @Override
@@ -337,18 +337,10 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
     }
 
     /**
-     * Sets the subscription service for this notification service.
-     * @param subscriptionService The subscription service to set.
-     * @see NotificationService#setSubscriptionService(SubscriptionService)
-     */
-    @Override
-    public void setSubscriptionService(SubscriptionService subscriptionService) {
-        _subscriptionService = subscriptionService;
-    }
-
-    /**
      * Gets the current subscription service instance.
+     *
      * @return Returns the subscription service.
+     *
      * @see NotificationService#getSubscriptionService()
      */
     @Override
@@ -356,21 +348,5 @@ public class HibernateNotificationService extends AbstractHibernateEntityService
         return _subscriptionService;
     }
 
-    private static final Logger _log = LoggerFactory.getLogger(HibernateNotificationService.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
-
-    @Autowired
-    private CategoryService _categoryService;
-    @Autowired
-    private ChannelRendererService _channelRendererService;
-    @Autowired
-    private ChannelService _channelService;
-    @Autowired
-    private DefinitionService _definitionService;
-    @Autowired
-    private NotificationDispatcherService _dispatcherService;
-    @Autowired
-    private SubscriberService _subscriberService;
-    @Autowired
-    private SubscriptionService _subscriptionService;
 }

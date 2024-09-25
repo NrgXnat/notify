@@ -9,33 +9,39 @@
 
 package org.nrg.notify;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
-
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.sql.DataSource;
-
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.nrg.notify.api.CategoryScope;
 import org.nrg.notify.configuration.BasicPlatformTestConfiguration;
 import org.nrg.notify.daos.CategoryDAO;
 import org.nrg.notify.entities.Category;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.transaction.annotation.Transactional;
 
-@RunWith(SpringJUnit4ClassRunner.class)
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+@ExtendWith(SpringExtension.class)
 @ContextConfiguration(classes = BasicPlatformTestConfiguration.class)
 public class BasicPlatformTests {
+    private final DataSource _dataSource;
+    private final CategoryDAO _categoryDAO;
+
+    @Autowired
+    public BasicPlatformTests(final DataSource dataSource, final CategoryDAO categoryDAO) {
+        _dataSource = dataSource;
+        _categoryDAO = categoryDAO;
+    }
+
     /**
      * This runs some basic sanity checks on the h2 data source to make
      * certain that simple database transactions are working properly
@@ -67,8 +73,7 @@ public class BasicPlatformTests {
 
     @Test
     @Transactional
-    public void testCategoryDAO() throws SQLException {
-        
+    public void testCategoryDAO() {
         Category category = new Category();
         category.setScope(CategoryScope.Site);
         category.setEvent("TestEvent");
@@ -96,11 +101,4 @@ public class BasicPlatformTests {
         retrieved = _categoryDAO.retrieve(category.getId());
         assertNull(retrieved);
     }
-
-    @Inject
-    @Named("dataSource")
-    private DataSource _dataSource;
-    
-    @Autowired
-    private CategoryDAO _categoryDAO;
 }

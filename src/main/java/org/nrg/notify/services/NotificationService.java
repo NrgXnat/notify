@@ -28,7 +28,9 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      *
      * @param definition The notification definition from which the notification should be created.
      * @param parameters Any parameters for this particular notification.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @see #createNotification(Definition, Map)
      */
     Notification createNotification(Definition definition, String parameters);
@@ -39,7 +41,9 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      *
      * @param definition The notification definition from which the notification should be created.
      * @param parameters Any parameters for this particular notification. These are transformed through JSON to a string.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @throws IOException Thrown when there's a problem converting the parameters to a string.
      * @see #createNotification(Definition, String)
      */
@@ -54,7 +58,9 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      *
      * @param event      In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
      * @param parameters Any parameters for this particular notification.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @throws NoMatchingCategoryException   Thrown when the category specified can't be found.
      * @throws NoMatchingDefinitionException Thrown when the definition specified can't be found.
      * @see #createNotification(String, Map)
@@ -70,7 +76,9 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      *
      * @param event      In conjunction with the scope {@link CategoryScope#Site}, specifies the {@link Definition} to use.
      * @param parameters Any parameters for this particular notification. These are transformed through JSON to a string.
+     *
      * @return The newly created and dispatched notification.
+     *
      * @throws IOException                   Thrown when there's a problem converting the parameters to a string.
      * @throws NoMatchingCategoryException   Thrown when the category specified can't be found.
      * @throws NoMatchingDefinitionException Thrown when the definition specified can't be found.
@@ -81,12 +89,14 @@ public interface NotificationService extends BaseHibernateService<Notification> 
     /**
      * Creates a {@link Definition definition} associated with the {@link Category category} associated with
      * the indicated {@link CategoryScope scope} and event. If there's already a category with the same scope
-     * and event, the new definition is associated with that category. Otherwise a new category is created.
+     * and event, the new definition is associated with that category. Otherwise, a new category is created.
      *
      * @param scope  The category scope.
      * @param event  The category event.
      * @param entity The entity with which the definition is associated.
+     *
      * @return A newly created definition.
+     *
      * @throws DuplicateDefinitionException When a definition with the same scope, event, and entity association already exists.
      */
     Definition createDefinition(CategoryScope scope, String event, long entity) throws DuplicateDefinitionException;
@@ -100,6 +110,7 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      * @param subscriberType The type of subscriber.
      * @param definition     The definition or event to which the subscriber wants to subscribe.
      * @param channel        The channel by which the subscriber wants to be notified.
+     *
      * @return The new {@link Subscription subscription object}.
      */
     Subscription subscribe(Subscriber subscriber, SubscriberType subscriberType, Definition definition, Channel channel);
@@ -112,6 +123,7 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      * @param subscriberType The type of subscriber.
      * @param definition     The definition or event to which the subscriber wants to subscribe.
      * @param channels       The channels by which the subscriber wants to be notified.
+     *
      * @return The new {@link Subscription subscription object}.
      */
     Subscription subscribe(Subscriber subscriber, SubscriberType subscriberType, Definition definition, List<Channel> channels);
@@ -123,30 +135,15 @@ public interface NotificationService extends BaseHibernateService<Notification> 
      */
     CategoryService getCategoryService();
 
-    @SuppressWarnings("unused")
-    void setCategoryService(CategoryService categoryService);
-
     ChannelRendererService getChannelRendererService();
-
-    void setChannelRendererService(ChannelRendererService channelRendererService);
 
     ChannelService getChannelService();
 
-    void setChannelService(ChannelService channelService);
-
     DefinitionService getDefinitionService();
-
-    void setDefinitionService(DefinitionService definitionService);
 
     NotificationDispatcherService getNotificationDispatcherService();
 
-    void setNotificationDispatcherService(NotificationDispatcherService dispatcherService);
-
     SubscriberService getSubscriberService();
 
-    void setSubscriberService(SubscriberService subscriberService);
-
     SubscriptionService getSubscriptionService();
-
-    void setSubscriptionService(SubscriptionService subscriptionService);
 }
