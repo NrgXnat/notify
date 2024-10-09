@@ -15,7 +15,7 @@
     <parent>
         <groupId>org.nrg</groupId>
         <artifactId>parent</artifactId>
-        <version>1.9.1-SNAPSHOT</version>
+        <version>1.10.0-SNAPSHOT</version>
 	</parent>
 
     <artifactId>notify</artifactId>
@@ -45,6 +45,10 @@
         <name>Neuroinformatics Research Group</name>
         <url>https://nrg.wustl.edu</url>
     </organization>
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
+
 
     <dependencies>
         <dependency>
@@ -70,6 +74,10 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.sun.activation</groupId>
+            <artifactId>javax.activation</artifactId>
         </dependency>
         <!-- This routes logging in Hibernate to ACL/JCL -->
         <dependency>
